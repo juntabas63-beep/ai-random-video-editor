@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <meta name="description" content="Edit videos automatically or manually on your phone.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/style.css">
+  <title>AI Random Video Editor</title>
+</head>
+<body>
+  <header>
+    <div class="brand-icon">✂</div>
+    <div><h1>AI Random Video Editor</h1><p>Turn ordinary clips into shareable videos</p></div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="section-title"><span>01</span><div><h2>Choose your video</h2><p>Upload a clip from your phone</p></div></div>
+      <label class="upload" for="video"><span class="upload-icon">＋</span><strong>Choose video</strong><small>MP4, MOV and other FFmpeg-supported formats · max 500 MB</small></label>
+      <input id="video" type="file" accept="video/*" hidden>
+      <video id="preview" controls playsinline hidden></video>
+      <p id="filename" class="muted">No video selected</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><span>02</span><div><h2>Choose editing mode</h2><p>Start simple, then customize</p></div></div>
+      <div class="mode-grid">
+        <button class="mode selected" data-mode="auto"><b>✨ Automatic</b><small>Apply a quick social-video look</small></button>
+        <button class="mode" data-mode="manual"><b>🎛 Manual</b><small>Choose trim and aspect ratio</small></button>
+      </div>
+      <div class="controls">
+        <label>Start time (seconds)<input id="start" type="number" min="0" step="0.1" value="0"></label>
+        <label>End time (seconds)<input id="end" type="number" min="0" step="0.1" placeholder="Leave blank for full video"></label>
+        <label>Video format
+          <select id="ratio">
+            <option value="9:16">9:16 — Reels / TikTok / Shorts</option>
+            <option value="16:9">16:9 — YouTube</option>
+            <option value="1:1">1:1 — Square</option>
+            <option value="original">Original dimensions</option>
+          </select>
+        </label>
+        <label>Optional background music<input id="music" type="file" accept="audio/*"></label>
+      </div>
+      <p class="hint">The automatic mode currently applies a simple visual enhancement and the selected crop. Smart scene selection, silence removal and AI captions are planned for the next build.</p>
+    </section>
+
+    <section class="panel">
+      <div class="section-title"><span>03</span><div><h2>Create your edit</h2><p>Export an MP4 video</p></div></div>
+      <button id="export" class="primary">✨ Edit my video</button>
+      <div id="status" class="status" role="status">Ready when you are.</div>
+      <a id="download" class="download" hidden>Download edited video</a>
+    </section>
+  </main>
+  <footer>AI Random Video Editor · Starter build 1.0</footer>
+  <script src="/app.js"></script>
+</body>
+</html>
