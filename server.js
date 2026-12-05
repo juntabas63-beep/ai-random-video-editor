@@ -69,6 +69,7 @@ app.post(
    }
       const mode = req.body.mode === "manual" ? "manual" : "auto";
          const removeSilence = req.body.removeSilence === "1" || req.body.removeSilence === "true";
+         const bpm = Math.min(180, Math.max(60, parseFloat(req.body.bpm) || 0));
       const args = ["-y", "-i", video.path];
 
       if (music) args.push("-i", music.path);
@@ -88,6 +89,7 @@ app.post(
         filters.push("eq=contrast=1.04:saturation=1.08");
 
       filters.push("format=yuv420p");
+         if (bpm) filters.push(`eq=brightness='0.08*sin(2*PI*${bpm}/60*t)'`);
    if (srtPath) filters.push(`subtitles='${srtPath}'`);
       if (start > 0) args.push("-ss", String(start));
       if (duration) args.push("-t", String(duration));
