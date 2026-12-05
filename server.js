@@ -12,7 +12,7 @@ const PORT = process.env.PORT || 3000;
 
 const upload = multer({
   dest: os.tmpdir(),
-  limits: { fileSize: 500 * 1024 * 1024 }
+  limits: { fileSize: 50 * 1024 * 1024 }
 });
 
 app.use(express.static(path.join(__dirname, "public")));
