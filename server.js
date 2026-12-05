@@ -40,6 +40,10 @@ app.post(
     { name: "music", maxCount: 1 }
   ]),
   async (req, res) => {
+       const expectedPwd = process.env.EDITOR_PASSWORD || "";
+   if (expectedPwd && req.body.editorPassword !== expectedPwd) {
+     return res.status(401).json({ error: "Wrong editor password." });
+   }
     const video = req.files?.video?.[0];
     const music = req.files?.music?.[0];
 
