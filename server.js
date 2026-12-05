@@ -68,6 +68,7 @@ app.post(
      fs.writeFileSync(srtPath, `1\n00:00:00,000 --> ${endStr}\n${safeText}\n\n`);
    }
       const mode = req.body.mode === "manual" ? "manual" : "auto";
+         const removeSilence = req.body.removeSilence === "1" || req.body.removeSilence === "true";
       const args = ["-y", "-i", video.path];
 
       if (music) args.push("-i", music.path);
@@ -100,7 +101,8 @@ app.post(
         );
       } else {
         args.push("-map", "0:v:0", "-map", "0:a?");
-        args.push("-c:a", "aac", "-b:a", "160k");
+           args.push("-c:a", "aac", "-b:a", "160k");
+   if (removeSilence) args.push("-af", "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.3");
       }
 
       args.push(
