@@ -1,0 +1,50 @@
+const videoInput = document.getElementById("video");
+const preview = document.getElementById("preview");
+const filename = document.getElementById("filename");
+const exportBtn = document.getElementById("export");
+const statusBox = document.getElementById("status");
+const downloadLink = document.getElementById("download");
+let mode = "auto";
+let videoUrl = null;
+document.querySelectorAll(".mode").forEach(btn => btn.addEventListener("click", () => {
+  document.querySelectorAll(".mode").forEach(b => b.classList.remove("selected"));
+  btn.classList.add("selected"); mode = btn.dataset.mode;
+}));
+videoInput.addEventListener("change", () => {
+  const file = videoInput.files[0]; if (!file) return;
+  if (videoUrl) URL.revokeObjectURL(videoUrl);
+  videoUrl = URL.createObjectURL(file); preview.src = videoUrl; preview.hidden = false;
+  filename.textContent = `${file.name} · ${(file.size / 1024 / 1024).toFixed(1)} MB`;
+  document.getElementById("end").value = "";
+  statusBox.textContent = "Video ready to edit."; downloadLink.hidden = true;
+});
+exportBtn.addEventListener("click", async () => {
+  const file = videoInput.files[0];
+  if (!file) { statusBox.textContent = "Please choose a video first."; return; }
+  const start = Number(document.getElementById("start").value || 0);
+  const endValue = document.getElementById("end").value;
+  const end = endValue === "" ? 0 : Number(endValue);
+  if (end && end <= start) { statusBox.textContent = "End time must be greater than start time."; return; }
+  const data = new FormData();
+  data.append("video", file); data.append("mode", mode);
+  data.append("start", String(start)); data.append("end", String(end));
+  data.append("ratio", document.getElementById("ratio").value);
+  const music = document.getElementById("music").files[0];
+  if (music) data.append("music", music);
+  exportBtn.disabled = true; downloadLink.hidden = true;
+  statusBox.textContent = "Processing video… Keep this page open.";
+  try {
+    const response = await fetch("/api/edit", { method: "POST", body: data });
+    if (!response.ok) {
+      let message = "Could not edit this video.";
+      try { message = (await response.json()).error || message; } catch {}
+      throw new Error(message);
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    downloadLink.href = url; downloadLink.download = "ai-random-edited.mp4";
+    downloadLink.hidden = false; statusBox.textContent = "Your edited video is ready!";
+  } catch (err) { statusBox.textContent = `Error: ${err.message}`; }
+  finally { exportBtn.disabled = false; }
+});
+if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
