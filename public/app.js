@@ -30,7 +30,8 @@ exportBtn.addEventListener("click", async () => {
   data.append("start", String(start)); data.append("end", String(end));
   data.append("ratio", document.getElementById("ratio").value);
   const music = document.getElementById("music").files[0];
-  if (music) data.append("music", music);
+  if (music) data.append("music", music);   const captions = document.getElementById("captions")?.value?.trim();
+   if (captions) data.append("captions", captions);
   exportBtn.disabled = true; downloadLink.hidden = true;
   statusBox.textContent = "Processing video… Keep this page open.";
   try {
