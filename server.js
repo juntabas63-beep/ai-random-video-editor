@@ -87,7 +87,7 @@ app.post(
         filters.push("eq=contrast=1.04:saturation=1.08");
 
       filters.push("format=yuv420p");
-
+   if (srtPath) filters.push(`subtitles='${srtPath}'`);
       if (start > 0) args.push("-ss", String(start));
       if (duration) args.push("-t", String(duration));
 
