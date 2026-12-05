@@ -35,6 +35,8 @@ exportBtn.addEventListener("click", async () => {
      if (document.getElementById("removeSilence")?.checked) data.append("removeSilence", "1");
      const bpmVal = document.getElementById("bpm")?.value?.trim();
    if (bpmVal) data.append("bpm", bpmVal);
+     const pwdVal = document.getElementById("editorPassword")?.value || "";
+   if (pwdVal) data.append("editorPassword", pwdVal);
   exportBtn.disabled = true; downloadLink.hidden = true;
   statusBox.textContent = "Processing video… Keep this page open.";
      const prog = document.getElementById("progress");
