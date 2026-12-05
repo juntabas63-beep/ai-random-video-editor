@@ -56,7 +56,7 @@ exportBtn.addEventListener("click", async () => {
     downloadLink.href = url; downloadLink.download = "ai-random-edited.mp4";
     downloadLink.hidden = false; statusBox.textContent = "Your edited video is ready!";
   } catch (err) { statusBox.textContent = `Error: ${err.message}`; }
-  finally { exportBtn.disabled = false; }
+     finally { clearInterval(progTimer); if (prog) prog.value = 100; if (progText) progText.textContent = "100% - Done!"; exportBtn.disabled = false; }
 });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
    const autoBtn = document.getElementById("autoCaptions");
