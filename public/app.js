@@ -34,6 +34,16 @@ exportBtn.addEventListener("click", async () => {
    if (captions) data.append("captions", captions);
   exportBtn.disabled = true; downloadLink.hidden = true;
   statusBox.textContent = "Processing video… Keep this page open.";
+     const prog = document.getElementById("progress");
+   const progText = document.getElementById("progressText");
+   if (prog) { prog.hidden = false; prog.value = 0; }
+   if (progText) { progText.hidden = false; progText.textContent = "0% - Uploading..."; }
+   let pct = 0;
+   const progTimer = setInterval(() => {
+     pct = Math.min(90, pct + 2);
+     if (prog) prog.value = pct;
+     if (progText) progText.textContent = pct + "% - Processing...";
+   }, 500);
   try {
     const response = await fetch("/api/edit", { method: "POST", body: data });
     if (!response.ok) {
