@@ -32,6 +32,7 @@ exportBtn.addEventListener("click", async () => {
   const music = document.getElementById("music").files[0];
   if (music) data.append("music", music);   const captions = document.getElementById("captions")?.value?.trim();
    if (captions) data.append("captions", captions);
+     if (document.getElementById("removeSilence")?.checked) data.append("removeSilence", "1");
   exportBtn.disabled = true; downloadLink.hidden = true;
   statusBox.textContent = "Processing video… Keep this page open.";
      const prog = document.getElementById("progress");
