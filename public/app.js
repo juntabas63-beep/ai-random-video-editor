@@ -49,3 +49,27 @@ exportBtn.addEventListener("click", async () => {
   finally { exportBtn.disabled = false; }
 });
 if ("serviceWorker" in navigator) window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch(()=>{}));
+   const autoBtn = document.getElementById("autoCaptions");
+   if (autoBtn) {
+     autoBtn.addEventListener("click", () => {
+       const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+       if (!SR) { alert("Auto-transcribe is not supported in this browser. Please type captions manually."); return; }
+       const rec = new SR();
+       rec.continuous = true;
+       rec.interimResults = true;
+       rec.lang = "en-US";
+       const capBox = document.getElementById("captions");
+       autoBtn.textContent = "🔴 Listening... tap again to stop";
+       rec.onresult = (e) => {
+         let text = "";
+         for (let i = 0; i < e.results.length; i++) text += e.results[i][0].transcript + " ";
+         if (capBox) capBox.value = text.trim().slice(0, 200);
+       };
+       rec.onend = () => { autoBtn.textContent = "🎤 Auto-transcribe"; };
+       rec.onerror = () => { autoBtn.textContent = "🎤 Auto-transcribe"; };
+       autoBtn.onclick = () => { try { rec.stop(); } catch {} };
+       try { rec.start(); } catch {}
+       const preview = document.getElementById("preview");
+       if (preview) { preview.currentTime = 0; preview.play().catch(()=>{}); }
+     });
+   }
