@@ -112,7 +112,7 @@ app.post(
       for (const f of [video.path, music?.path].filter(Boolean)) {
         try { fs.unlinkSync(f); } catch {}
       }
-      try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
+      try { fs.rmSync(work, { recursive: true, force: true }); } catch {}   console.error("FFMPEG ERROR:", err.message);
       res.status(500).json({
         error: "Video processing failed. Check that the file is a supported video.",
         details: err.message
