@@ -1,0 +1,126 @@
+
+const express = require("express");
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+const os = require("os");
+const { spawn } = require("child_process");
+const crypto = require("crypto");
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const upload = multer({
+  dest: os.tmpdir(),
+  limits: { fileSize: 500 * 1024 * 1024 }
+});
+
+app.use(express.static(path.join(__dirname, "public")));
+
+app.get("/api/health", (_req, res) =>
+  res.json({ ok: true, app: "AI Random Video Editor" })
+);
+
+function runFFmpeg(args) {
+  return new Promise((resolve, reject) => {
+    const proc = spawn("ffmpeg", args);
+    let stderr = "";
+    proc.stderr.on("data", d => stderr += d.toString());
+    proc.on("error", reject);
+    proc.on("close", code =>
+      code === 0 ? resolve() : reject(new Error(stderr.slice(-2500)))
+    );
+  });
+}
+
+app.post(
+  "/api/edit",
+  upload.fields([
+    { name: "video", maxCount: 1 },
+    { name: "music", maxCount: 1 }
+  ]),
+  async (req, res) => {
+    const video = req.files?.video?.[0];
+    const music = req.files?.music?.[0];
+
+    if (!video) {
+      return res.status(400).json({ error: "Please upload a video." });
+    }
+
+    const work = path.join(os.tmpdir(), "editor-" + crypto.randomUUID());
+    fs.mkdirSync(work, { recursive: true });
+    const output = path.join(work, "edited-video.mp4");
+
+    try {
+      const start = Math.max(0, Number(req.body.start || 0));
+      const end = Number(req.body.end || 0);
+      const duration = end > start ? end - start : null;
+
+      const ratio = ["9:16", "16:9", "1:1", "original"].includes(req.body.ratio)
+        ? req.body.ratio : "9:16";
+
+      const mode = req.body.mode === "manual" ? "manual" : "auto";
+      const args = ["-y", "-i", video.path];
+
+      if (music) args.push("-i", music.path);
+
+      const filters = [];
+
+      if (ratio === "9:16")
+        filters.push("scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920");
+
+      if (ratio === "16:9")
+        filters.push("scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080");
+
+      if (ratio === "1:1")
+        filters.push("scale=1080:1080:force_original_aspect_ratio=increase,crop=1080:1080");
+
+      if (mode === "auto")
+        filters.push("eq=contrast=1.04:saturation=1.08");
+
+      filters.push("format=yuv420p");
+
+      if (start > 0) args.push("-ss", String(start));
+      if (duration) args.push("-t", String(duration));
+
+      args.push("-vf", filters.join(","));
+
+      if (music) {
+        args.push(
+          "-map", "0:v:0", "-map", "1:a:0",
+          "-shortest", "-c:a", "aac", "-b:a", "192k"
+        );
+      } else {
+        args.push("-map", "0:v:0", "-map", "0:a?");
+        args.push("-c:a", "aac", "-b:a", "160k");
+      }
+
+      args.push(
+        "-c:v", "libx264", "-preset", "veryfast",
+        "-crf", "23", "-movflags", "+faststart", output
+      );
+
+      await runFFmpeg(args);
+
+      res.download(output, "ai-random-edited.mp4", () => {
+        for (const f of [video.path, music?.path, output].filter(Boolean)) {
+          try { fs.unlinkSync(f); } catch {}
+        }
+        try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
+      });
+    } catch (err) {
+      for (const f of [video.path, music?.path].filter(Boolean)) {
+        try { fs.unlinkSync(f); } catch {}
+      }
+      try { fs.rmSync(work, { recursive: true, force: true }); } catch {}
+      res.status(500).json({
+        error: "Video processing failed. Check that the file is a supported video.",
+        details: err.message
+      });
+    }
+  }
+);
+
+app.listen(PORT, () =>
+  console.log(`AI Random Video Editor listening on ${PORT}`)
+);
