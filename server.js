@@ -67,13 +67,13 @@ app.post(
       const filters = [];
 
       if (ratio === "9:16")
-        filters.push("scale=720:1280:force_original_aspect_ratio=increase,crop=1080:1920");
+        filters.push("crop=720:1280:force_original_aspect_ratio=increase,crop=1080:1920");
 
       if (ratio === "16:9")
-        filters.push("scale=1280:720:force_original_aspect_ratio=increase,crop=1920:1080");
+        filters.push("crop=1280:720:force_original_aspect_ratio=increase,crop=1920:1080");
 
       if (ratio === "1:1")
-        filters.push("scale=720:720:force_original_aspect_ratio=increase,crop=1080:1080");
+        filters.push("crop=720:720:force_original_aspect_ratio=increase,crop=1080:1080");
 
       if (mode === "auto")
         filters.push("eq=contrast=1.04:saturation=1.08");
