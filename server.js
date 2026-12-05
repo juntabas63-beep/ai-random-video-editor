@@ -64,7 +64,7 @@ app.post(
      const safeText = captionsText.replace(/\r/g, "").replace(/\n/g, " ");
      const dur = end - start;
      const endStr = new Date(Math.max(1, dur) * 1000).toISOString().slice(11, 19) + ".000";
-     srtPath = path.join(outDir, `captions-${Date.now()}.srt`);
+     srtPath = path.join(work, `captions.srt`)
      fs.writeFileSync(srtPath, `1\n00:00:00,000 --> ${endStr}\n${safeText}\n\n`);
    }
       const mode = req.body.mode === "manual" ? "manual" : "auto";
