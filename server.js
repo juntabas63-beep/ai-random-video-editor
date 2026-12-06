@@ -146,7 +146,13 @@ if (fB !== 1 || fC !== 1 || fS !== 1) {
 }
       filters.push("format=yuv420p");
          if (bpm) filters.push(`eq=brightness='0.08*sin(2*PI*${bpm}/60*t)'`);
-   const capSizeMap = { small: 28, medium: 36, big: 48 };
+   const restyle = req.body.restyle || "none";
+let restyleAf = null;
+if (restyle === "reverse") { filters.push("reverse"); restyleAf = "areverse"; }
+if (restyle === "slowmo") { filters.push("setpts=2.0*PTS"); restyleAf = "atempo=0.5"; }
+if (restyle === "bw") { filters.push("hue=s=0"); }
+if (restyle === "oldfilm") { filters.push("colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131"); }
+      const capSizeMap = { small: 28, medium: 36, big: 48 };
 const capPosMap = { bottom: 2, middle: 5, top: 8 };
 const capSizeVal = capSizeMap[req.body.captionSize] || 36;
 const capPosVal = capPosMap[req.body.captionPos] || 2;
