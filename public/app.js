@@ -32,6 +32,12 @@ exportBtn.addEventListener("click", async () => {
   const music = document.getElementById("music").files[0];
   if (music) data.append("music", music);   const captions = document.getElementById("captions")?.value?.trim();
    if (captions) data.append("captions", captions);
+  const capSize = document.getElementById("captionSize")?.value || "medium";
+const capPos = document.getElementById("captionPos")?.value || "bottom";
+const capColor = document.getElementById("captionColor")?.value || "white";
+data.append("captionSize", capSize);
+data.append("captionPos", capPos);
+data.append("captionColor", capColor);
      if (document.getElementById("removeSilence")?.checked) data.append("removeSilence", "1");
      const bpmVal = document.getElementById("bpm")?.value?.trim();
    if (bpmVal) data.append("bpm", bpmVal);
