@@ -112,6 +112,17 @@
    <p id="progressText" class="muted" hidden>0%</p>
       <a id="download" class="download" hidden>Download edited video</a>
     </section>
+    <section id="textToImageSection" class="panel">
+  <h3>🎨 Text to Image</h3>
+  <p class="muted">Type what you want to see. No API key needed.</p>
+  <label>Image prompt
+    <input id="imagePrompt" type="text" placeholder="e.g. a cute cat surfing at sunset, cinematic">
+  </label>
+  <button type="button" id="generateImageBtn">Generate Image</button>
+  <p id="imageStatus" class="muted"></p>
+  <img id="generatedImage" style="width:100%;border-radius:12px;display:none;" alt="Generated image">
+  <button type="button" id="makeVideoFromImageBtn" style="display:none;">🎬 Make Video From This Image</button>
+    </section>
   </main>
   <footer>AI Random Video Editor · Starter build 1.0</footer>
   <script src="/app.js"></script>
