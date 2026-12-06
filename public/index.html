@@ -54,7 +54,11 @@
           </select>
         </label>
         <label>Optional background music<input id="music" type="file" accept="audio/*"></label>   <label>Captions (optional)<textarea id="captions" rows="2" placeholder="Type captions here - they will appear on the video"></textarea></label>
-           <button type="button" id="autoCaptions">🎤 Auto-transcribe</button>
+         <label>Music volume
+  <input id="musicVolume" type="range" min="0" max="100" value="80">
+</label>
+<label><input type="checkbox" id="musicFade" checked> Fade music in + out</label>  
+        <button type="button" id="autoCaptions">🎤 Auto-transcribe</button>
            <label><input type="checkbox" id="removeSilence"> Remove silence</label>
            <label>Music BPM (for beat-sync, optional)<input id="bpm" type="number" min="60" max="180" placeholder="e.g. 120"></label>
           <label>Caption size
