@@ -55,6 +55,16 @@
             <option value="original">Original dimensions</option>
           </select>
         </label>
+        <label>🎭 Video to Video Restyle
+  <select id="restyleMode">
+    <option value="none">None - normal edit</option>
+    <option value="reverse">⏪ Reverse</option>
+    <option value="slowmo">🐢 Slow-mo 0.5x</option>
+    <option value="boomerang">🔁 Boomerang (forward + reverse)</option>
+    <option value="bw">⚫ Black & White</option>
+    <option value="oldfilm">🎞️ Old Film (sepia)</option>
+  </select>
+        </label>
         <label>Optional background music<input id="music" type="file" accept="audio/*"></label>   <label>Captions (optional)<textarea id="captions" rows="2" placeholder="Type captions here - they will appear on the video"></textarea></label>
          <label>Music volume
   <input id="musicVolume" type="range" min="0" max="100" value="80">
