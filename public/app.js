@@ -302,3 +302,72 @@ if (makeVideoBtn && genImg) {
     }
   });
 }
+// Image to Video - Your Photo, phone-side Canvas
+const userPhotoInput = document.getElementById("userPhotoInput");
+const userPhotoPreview = document.getElementById("userPhotoPreview");
+const photoEffect = document.getElementById("photoEffect");
+const makePhotoVideoBtn = document.getElementById("makePhotoVideoBtn");
+const photoVideoStatus = document.getElementById("photoVideoStatus");
+let userPhotoUrl = null;
+if (userPhotoInput && userPhotoPreview) {
+  userPhotoInput.addEventListener("change", () => {
+    const f = userPhotoInput.files[0];
+    if (!f) return;
+    userPhotoUrl = URL.createObjectURL(f);
+    userPhotoPreview.src = userPhotoUrl;
+    userPhotoPreview.style.display = "block";
+    if (makePhotoVideoBtn) makePhotoVideoBtn.style.display = "block";
+    if (photoVideoStatus) photoVideoStatus.textContent = "Photo loaded. Pick an effect, then Make Video.";
+  });
+}
+if (makePhotoVideoBtn) {
+  makePhotoVideoBtn.addEventListener("click", async () => {
+    if (!userPhotoUrl) return;
+    if (photoVideoStatus) photoVideoStatus.textContent = "Making video on your phone... 3 seconds...";
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 720; canvas.height = 1280;
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      img.src = userPhotoUrl;
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      const stream = canvas.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "photo-to-video.webm"; a.click();
+        if (photoVideoStatus) photoVideoStatus.textContent = "Video done! Downloaded as photo-to-video.webm.";
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        try { histSave(blob, "photo-to-video.webm"); } catch {}
+      };
+      rec.start();
+      const start = performance.now();
+      const effect = photoEffect?.value || "zoomin";
+      const draw = () => {
+        const t = (performance.now() - start) / 3000;
+        if (t >= 1) { rec.stop(); return; }
+        const iw = img.width, ih = img.height;
+        const base = Math.max(720 / iw, 1280 / ih);
+        let scale = base, ox = 0, oy = 0;
+        if (effect === "zoomin") scale = base * (1 + t * 0.3);
+        if (effect === "zoomout") scale = base * (1.3 - t * 0.3);
+        if (effect === "panleft" || effect === "panright") {
+          scale = base * 1.4;
+          const maxX = (iw * scale - 720) / 2;
+          ox = effect === "panleft" ? maxX - t * maxX * 2 : -maxX + t * maxX * 2;
+        }
+        const dw = iw * scale, dh = ih * scale;
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 720, 1280);
+        ctx.drawImage(img, (720 - dw) / 2 + ox, (1280 - dh) / 2 + oy, dw, dh);
+        requestAnimationFrame(draw);
+      };
+      draw();
+    } catch (e) {
+      if (photoVideoStatus) photoVideoStatus.textContent = "Video failed. Pick the photo again, then Make Video.";
+    }
+  });
+            }
