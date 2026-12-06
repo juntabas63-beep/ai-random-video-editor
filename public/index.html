@@ -131,7 +131,15 @@
   <button type="button" id="generateImageBtn">Generate Image</button>
   <p id="imageStatus" class="muted"></p>
   <img id="generatedImage" style="width:100%;border-radius:12px;display:none;" alt="Generated image">
-  <button type="button" id="makeVideoFromImageBtn" style="display:none;">🎬 Make Video From This Image</button>
+  <label>Video length
+  <select id="imageVideoDuration">
+    <option value="7000">7 seconds - viral</option>
+    <option value="15000">15 seconds</option>
+    <option value="30000">30 seconds</option>
+    <option value="60000">60 seconds - 1 minute</option>
+  </select>
+  </label>
+      <button type="button" id="makeVideoFromImageBtn" style="display:none;">🎬 Make Video From This Image</button>
     </section><section id="imageToVideoSection" class="panel">
   <h3>🖼️ Image to Video — Your Photo</h3>
   <p class="muted">Upload any photo from your Gallery. Turn it into a moving video.</p>
@@ -147,7 +155,15 @@
     </select>
   </label>
   <img id="userPhotoPreview" style="width:100%;border-radius:12px;display:none;" alt="Your photo">
-  <button type="button" id="makePhotoVideoBtn" style="display:none;">🎬 Make Video From My Photo</button>
+  <label>Video length
+  <select id="photoVideoDuration">
+    <option value="7000">7 seconds - viral</option>
+    <option value="15000">15 seconds</option>
+    <option value="30000">30 seconds</option>
+    <option value="60000">60 seconds - 1 minute</option>
+  </select>
+  </label>
+      <button type="button" id="makePhotoVideoBtn" style="display:none;">🎬 Make Video From My Photo</button>
   <p id="photoVideoStatus" class="muted"></p>
     </section><section id="writingSection" class="panel">
   <h3>✍️ Writing Prompts</h3>
