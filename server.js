@@ -108,15 +108,21 @@ if (srtPath) filters.push(`subtitles='${srtPath}':force_style='${capStyle}'`);
 
       args.push("-vf", filters.join(","));
 
+      const musicVolVal = Math.min(100, Math.max(0, Number(req.body.musicVolume || 80))) / 100;
+const musicFadeOn = req.body.musicFade !== "0";
+let musicAfParts = [`volume=${musicVolVal}`];
+if (musicFadeOn) musicAfParts.push(`afade=t=in:st=0:d=1`);
+if (musicFadeOn && duration) musicAfParts.push(`afade=t=out:st=${Math.max(0, duration - 1)}:d=1`);
+const musicAf = musicAfParts.join(",");
       if (music) {
         args.push(
           "-map", "0:v:0", "-map", "1:a:0",
-          "-shortest", "-c:a", "aac", "-b:a", "192k"
+          "-shortest", "-c:a", "aac", "-b:a", "192k", "-af", musicAf
         );
       } else {
         args.push("-map", "0:v:0", "-map", "0:a?");
            args.push("-c:a", "aac", "-b:a", "160k");
-   if (removeSilence) args.push("-af", "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.3");
+   if (removeSilence && !music) args.push("-af", "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.3");
       }
 
       args.push(
