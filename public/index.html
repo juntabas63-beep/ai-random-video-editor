@@ -19,13 +19,15 @@
     <section class="panel">
       <div class="section-title"><span>01</span><div><h2>Choose your video</h2><p>Upload a clip from your phone</p></div></div>
       <label class="upload" for="video"><span class="upload-icon">＋</span><strong>Choose video</strong><small>MP4, MOV and other FFmpeg-supported formats · max 500 MB</small></label>
-      <input id="video" type="file" accept="video/*" hidden>
+      <input id="video" type="file" accept="video/*" hidden multiple>
       <video id="preview" controls playsinline hidden></video>
       <label>Preview scrub — drag to check your trim
   <input id="previewScrub" type="range" min="0" max="100" value="0" step="0.1">
 </label>
 <p id="previewTime" class="muted">0.0s / 0.0s</p>
       <p id="filename" class="muted">No video selected</p>
+    <label><input type="checkbox" id="batchMode"> Batch mode — edit all selected videos with the same settings</label>
+<p id="batchStatus" class="muted"></p>
     </section>
 
     <section class="panel">
