@@ -54,13 +54,19 @@ app.post("/api/image-url-to-video", express.json(), async (req, res) => {
     fs.mkdirSync(work, { recursive: true });
     const imgPath = path.join(work, "input.jpg");
     const outPath = path.join(work, "output.mp4");
-    await new Promise((resolve, reject) => {
+        await new Promise((resolve, reject) => {
       const https = require("https");
-      const f = fs.createWriteStream(imgPath);
-      https.get(imageUrl, (r) => {
-        if (r.statusCode !== 200) return reject(new Error("Image download status " + r.statusCode));
-        r.pipe(f); f.on("finish", () => { f.close(); resolve(); });
-      }).on("error", reject);
+      const getOne = (url, n) => {
+        https.get(url, { headers: { "User-Agent": "Mozilla/5.0" } }, (r) => {
+          if ([301, 302, 303, 307, 308].includes(r.statusCode) && r.headers.location && n > 0) {
+            return getOne(r.headers.location, n - 1);
+          }
+          if (r.statusCode !== 200) return reject(new Error("Image download status " + r.statusCode));
+          const f = fs.createWriteStream(imgPath);
+          r.pipe(f); f.on("finish", () => { f.close(); resolve(); });
+        }).on("error", reject);
+      };
+      getOne(imageUrl, 5);
     });
     console.log("image downloaded, size:", fs.statSync(imgPath).size);
     const args = ["-loop", "1", "-i", imgPath, "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,format=yuv420p", "-t", "5", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-y", outPath];
