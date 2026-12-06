@@ -180,7 +180,8 @@ const musicAf = musicAfParts.join(",");
       } else {
         args.push("-map", "0:v:0", "-map", "0:a?");
            args.push("-c:a", "aac", "-b:a", "160k");
-   if (removeSilence && !music) args.push("-af", "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.3");
+   if (restyleAf && !music && !removeSilence) args.push("-af", restyleAf);
+        if (removeSilence && !music) args.push("-af", (restyleAf ? restyleAf + "," : "") + "silenceremove=start_periods=1:start_threshold=-40dB:start_silence=0.3");
       }
 
       args.push(
