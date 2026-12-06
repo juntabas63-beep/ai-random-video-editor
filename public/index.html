@@ -21,6 +21,10 @@
       <label class="upload" for="video"><span class="upload-icon">＋</span><strong>Choose video</strong><small>MP4, MOV and other FFmpeg-supported formats · max 500 MB</small></label>
       <input id="video" type="file" accept="video/*" hidden>
       <video id="preview" controls playsinline hidden></video>
+      <label>Preview scrub — drag to check your trim
+  <input id="previewScrub" type="range" min="0" max="100" value="0" step="0.1">
+</label>
+<p id="previewTime" class="muted">0.0s / 0.0s</p>
       <p id="filename" class="muted">No video selected</p>
     </section>
 
