@@ -53,7 +53,28 @@
            <button type="button" id="autoCaptions">🎤 Auto-transcribe</button>
            <label><input type="checkbox" id="removeSilence"> Remove silence</label>
            <label>Music BPM (for beat-sync, optional)<input id="bpm" type="number" min="60" max="180" placeholder="e.g. 120"></label>
-           <label>Editor Password (if set)<input id="editorPassword" type="password" placeholder="Leave empty if no password set"></label>
+          <label>Caption size
+  <select id="captionSize">
+    <option value="medium">Medium</option>
+    <option value="big">Big</option>
+    <option value="small">Small</option>
+  </select>
+</label>
+<label>Caption position
+  <select id="captionPos">
+    <option value="bottom">Bottom</option>
+    <option value="middle">Middle</option>
+    <option value="top">Top</option>
+  </select>
+</label>
+<label>Caption color
+  <select id="captionColor">
+    <option value="white">White</option>
+    <option value="yellow">Yellow</option>
+    <option value="black">Black on white</option>
+  </select>
+</label> 
+        <label>Editor Password (if set)<input id="editorPassword" type="password" placeholder="Leave empty if no password set"></label>
       </div>
       <p class="hint">The automatic mode currently applies a simple visual enhancement and the selected crop. Smart scene selection, silence removal and AI captions are planned for the next build.</p>
     </section>
