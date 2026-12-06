@@ -33,6 +33,14 @@
       <div class="controls">
         <label>Start time (seconds)<input id="start" type="number" min="0" step="0.1" value="0"></label>
         <label>End time (seconds)<input id="end" type="number" min="0" step="0.1" placeholder="Leave blank for full video"></label>
+        <label>Quick template</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+  <button type="button" class="preset-btn" data-preset="reels">📱 Reels</button>
+  <button type="button" class="preset-btn" data-preset="tiktok">🎵 TikTok</button>
+  <button type="button" class="preset-btn" data-preset="shorts">▶️ Shorts</button>
+  <button type="button" class="preset-btn" data-preset="square">⬛ Square Post</button>
+  <button type="button" class="preset-btn" data-preset="wide">🖥️ Wide</button>
+</div>
         <label>Video format
           <select id="ratio">
             <option value="9:16">9:16 — Reels / TikTok / Shorts</option>
