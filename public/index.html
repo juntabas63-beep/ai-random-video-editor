@@ -149,6 +149,22 @@
   <img id="userPhotoPreview" style="width:100%;border-radius:12px;display:none;" alt="Your photo">
   <button type="button" id="makePhotoVideoBtn" style="display:none;">🎬 Make Video From My Photo</button>
   <p id="photoVideoStatus" class="muted"></p>
+    </section><section id="writingSection" class="panel">
+  <h3>✍️ Writing Prompts</h3>
+  <p class="muted">Type a topic. Get a hook, caption, hashtags + voiceover script.</p>
+  <label>Topic
+    <input id="promptTopic" type="text" placeholder="e.g. my new shoes, cooking adobo, gym routine">
+  </label>
+  <label>Platform
+    <select id="promptPlatform">
+      <option value="Reels">Instagram Reels</option>
+      <option value="TikTok">TikTok</option>
+      <option value="Shorts">YouTube Shorts</option>
+    </select>
+  </label>
+  <button type="button" id="generatePromptBtn">Generate Script</button>
+  <div id="promptOutput" style="white-space:pre-wrap;margin-top:12px;"></div>
+  <button type="button" id="copyPromptBtn" style="display:none;">📋 Copy Script</button>
     </section>
   </main>
   <footer>AI Random Video Editor · Starter build 1.0</footer>
