@@ -91,7 +91,12 @@ app.post(
 
       if (mode === "auto")
         filters.push("eq=contrast=1.04:saturation=1.08");
-
+const fB = Math.min(200, Math.max(0, parseFloat(req.body.filterBrightness) || 100)) / 100;
+const fC = Math.min(200, Math.max(0, parseFloat(req.body.filterContrast) || 100)) / 100;
+const fS = Math.min(200, Math.max(0, parseFloat(req.body.filterSaturation) || 100)) / 100;
+if (fB !== 1 || fC !== 1 || fS !== 1) {
+  filters.push(`eq=brightness=${(fB - 1).toFixed(2)}:contrast=${fC.toFixed(2)}:saturation=${fS.toFixed(2)}`);
+}
       filters.push("format=yuv420p");
          if (bpm) filters.push(`eq=brightness='0.08*sin(2*PI*${bpm}/60*t)'`);
    const capSizeMap = { small: 28, medium: 36, big: 48 };
