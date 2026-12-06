@@ -88,3 +88,16 @@ if ("serviceWorker" in navigator) window.addEventListener("load", () => navigato
        if (preview) { preview.currentTime = 0; preview.play().catch(()=>{}); }
      });
    }
+// Quick templates
+document.querySelectorAll(".preset-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const p = btn.dataset.preset;
+    const ratio = document.getElementById("ratio");
+    if (!ratio) return;
+    if (p === "reels" || p === "tiktok" || p === "shorts") ratio.value = "9:16";
+    if (p === "square") ratio.value = "1:1";
+    if (p === "wide") ratio.value = "16:9";
+    const status = document.getElementById("status");
+    if (status) status.textContent = "Template: " + btn.textContent.trim() + " selected";
+  });
+});
