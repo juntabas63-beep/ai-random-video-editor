@@ -149,3 +149,62 @@ if (trimVideo && scrub) {
     trimVideo.pause();
   });
 }
+// My Videos history - saved on this phone
+const histDBName = "ai-video-history";
+function histOpenDB() {
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(histDBName, 1);
+    r.onupgradeneeded = () => { if (!r.result.objectStoreNames.contains("videos")) r.result.createObjectStore("videos", { keyPath: "id", autoIncrement: true }); };
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function histSave(blob, name) {
+  try {
+    const db = await histOpenDB();
+    const tx = db.transaction("videos", "readwrite");
+    tx.objectStore("videos").add({ name, date: new Date().toLocaleString(), blob, size: blob.size });
+    tx.oncomplete = () => { histRender(); };
+  } catch {}
+}
+async function histRender() {
+  const list = document.getElementById("historyList");
+  if (!list) return;
+  try {
+    const db = await histOpenDB();
+    const tx = db.transaction("videos", "readonly");
+    const req = tx.objectStore("videos").getAll();
+    req.onsuccess = () => {
+      const items = (req.result || []).slice().reverse().slice(0, 10);
+      if (!items.length) { list.innerHTML = '<p class="muted">No videos yet.</p>'; return; }
+      list.innerHTML = "";
+      items.forEach(it => {
+        const div = document.createElement("div");
+        div.style = "display:flex;gap:8px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eee;";
+        div.innerHTML = `<span><b>${it.name}</b><br><small>${it.date} - ${(it.size/1024/1024).toFixed(1)} MB</small></span>`;
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = "⬇️ Download";
+        b.onclick = () => {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(it.blob);
+          a.download = it.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        };
+        div.appendChild(b); list.appendChild(div);
+      });
+    };
+  } catch {}
+}
+document.getElementById("clearHistory")?.addEventListener("click", async () => {
+  try { const db = await histOpenDB(); db.transaction("videos", "readwrite").objectStore("videos").clear(); histRender(); } catch {}
+});
+histRender();
+// Watch for a new export download link and save it
+const histObserver = new MutationObserver(() => {
+  const dl = document.getElementById("download") || document.getElementById("downloadLink") || document.getElementById("downloadBtn") || document.querySelector('a[download]');
+  if (dl && dl.href && dl.href.startsWith("blob:") && !dl.dataset.histSaved) {
+    dl.dataset.histSaved = "1";
+    fetch(dl.href).then(r => r.blob()).then(blob => histSave(blob, dl.download || "edited.mp4"));
+  }
+});
+histObserver.observe(document.body, { attributes: true, subtree: true, childList: true });
