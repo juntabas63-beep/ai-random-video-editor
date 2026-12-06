@@ -93,10 +93,25 @@ document.querySelectorAll(".preset-btn").forEach(btn => {
   btn.addEventListener("click", () => {
     const p = btn.dataset.preset;
     const ratio = document.getElementById("ratio");
+    const bpm = document.getElementById("bpm");
+    const silence = document.getElementById("removeSilence");
+    const autoBtn = document.getElementById("autoCaptions");
     if (!ratio) return;
+
     if (p === "reels" || p === "tiktok" || p === "shorts") ratio.value = "9:16";
     if (p === "square") ratio.value = "1:1";
     if (p === "wide") ratio.value = "16:9";
+
+    // Reels / TikTok / Shorts = beat-sync + captions ready
+    if (p === "reels" || p === "tiktok" || p === "shorts") {
+      if (bpm) bpm.value = "120";
+      if (silence) silence.checked = true;
+      if (autoBtn) autoBtn.click();
+    } else {
+      if (bpm) bpm.value = "";
+      if (silence) silence.checked = false;
+    }
+
     const status = document.getElementById("status");
     if (status) status.textContent = "Template: " + btn.textContent.trim() + " selected";
   });
