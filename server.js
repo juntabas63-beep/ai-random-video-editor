@@ -200,9 +200,19 @@ if (restyle === "boomerang") {
     finalOutput = boomFinal;
   } catch (e) { finalOutput = output; }
 }
-}
-      await runFFmpeg(args);
 
+      await runFFmpeg(args);
+  let finalOutput = output;
+  let boomRev = null, boomFinal = null;
+  if (restyle === "boomerang") {
+    try {
+      boomRev = path.join(work, "reversed.mp4");
+      boomFinal = path.join(work, "boomerang.mp4");
+      await runFFmpeg(["-nostdin", "-y", "-i", output, "-vf", "reverse", "-an", "-c:v", "libx264", "-preset", "veryfast", boomRev]);
+      await runFFmpeg(["-nostdin", "-y", "-i", output, "-i", boomRev, "-filter_complex", "[0:v][1:v]concat=n=2:v=1:a=0[v]", "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast", boomFinal]);
+      finalOutput = boomFinal;
+    } catch (e) { finalOutput = output; }
+  }
       res.download(finalOutput, "ai-random-edited.mp4", () => {
         for (const f of [video.path, music?.path, output, boomRev, boomFinal, finalOutput].filter(Boolean)) {
           try { fs.unlinkSync(f); } catch {}
