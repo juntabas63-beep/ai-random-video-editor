@@ -45,6 +45,25 @@ app.post("/api/image-to-video", upload.fields([{ name: "image", maxCount: 1 }]),
     });
   } catch (e) { res.status(500).json({ error: "Image to video failed." }); }
 });
+app.post("/api/image-url-to-video", express.json(), async (req, res) => {
+  try {
+    const imageUrl = req.body?.imageUrl;
+    if (!imageUrl) return res.status(400).json({ error: "No imageUrl." });
+    const work = path.join(os.tmpdir(), "img2vid-" + crypto.randomUUID());
+    fs.mkdirSync(work, { recursive: true });
+    const imgPath = path.join(work, "input.jpg");
+    const outPath = path.join(work, "output.mp4");
+    const r = await fetch(imageUrl);
+    if (!r.ok) return res.status(500).json({ error: "Could not download image." });
+    fs.writeFileSync(imgPath, Buffer.from(await r.arrayBuffer()));
+    const args = ["-loop", "1", "-i", imgPath, "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,zoompan=z='min(zoom+0.0015,1.5)':d=150:s=1080x1920:fps=30,format=yuv420p", "-t", "5", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-y", outPath];
+    const proc = spawn("ffmpeg", args);
+    proc.on("close", (code) => {
+      if (code !== 0) return res.status(500).json({ error: "Image to video failed." });
+      res.download(outPath, "text-to-video.mp4", () => { try { fs.rmSync(work, { recursive: true, force: true }); } catch {} });
+    });
+  } catch (e) { res.status(500).json({ error: "Image to video failed." }); }
+});
 app.post(
   "/api/edit",
   upload.fields([
