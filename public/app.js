@@ -233,3 +233,26 @@ const histObserver = new MutationObserver(() => {
   }
 });
 histObserver.observe(document.body, { attributes: true, subtree: true, childList: true });
+// Text to Image - free, no API key
+const genBtn = document.getElementById("generateImageBtn");
+const imgPrompt = document.getElementById("imagePrompt");
+const imgStatus = document.getElementById("imageStatus");
+const genImg = document.getElementById("generatedImage");
+const makeVideoBtn = document.getElementById("makeVideoFromImageBtn");
+if (genBtn && imgPrompt && genImg) {
+  genBtn.addEventListener("click", () => {
+    const prompt = imgPrompt.value.trim();
+    if (!prompt) { if (imgStatus) imgStatus.textContent = "Type a prompt first."; return; }
+    const seed = Math.floor(Math.random() * 1000000);
+    const url = "https://image.pollinations.ai/prompt/" + encodeURIComponent(prompt) + "?width=768&height=1024&seed=" + seed + "&nologo=true";
+    if (imgStatus) imgStatus.textContent = "Generating... please wait 10-20 seconds...";
+    genImg.style.display = "none";
+    genImg.src = url;
+    genImg.onload = () => {
+      if (imgStatus) imgStatus.textContent = "Done! Tap Make Video From This Image to turn it into a video.";
+      genImg.style.display = "block";
+      if (makeVideoBtn) makeVideoBtn.style.display = "block";
+    };
+    genImg.onerror = () => { if (imgStatus) imgStatus.textContent = "Failed to generate. Try again, or try a shorter prompt."; };
+  });
+}
