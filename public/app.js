@@ -31,6 +31,10 @@ exportBtn.addEventListener("click", async () => {
   data.append("ratio", document.getElementById("ratio").value);
   const music = document.getElementById("music").files[0];
   if (music) data.append("music", music);   const captions = document.getElementById("captions")?.value?.trim();
+  const musicVol = document.getElementById("musicVolume")?.value || "80";
+const musicFade = document.getElementById("musicFade")?.checked ? "1" : "0";
+data.append("musicVolume", musicVol);
+data.append("musicFade", musicFade);
    if (captions) data.append("captions", captions);
   const capSize = document.getElementById("captionSize")?.value || "medium";
 const capPos = document.getElementById("captionPos")?.value || "bottom";
