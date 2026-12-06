@@ -256,3 +256,27 @@ if (genBtn && imgPrompt && genImg) {
     genImg.onerror = () => { if (imgStatus) imgStatus.textContent = "Failed to generate. Try again, or try a shorter prompt."; };
   });
 }
+// Text to Video - animate generated image
+if (makeVideoBtn && genImg) {
+  makeVideoBtn.addEventListener("click", async () => {
+    if (!genImg.src) return;
+    if (imgStatus) imgStatus.textContent = "Making video from image... 5 seconds, please wait...";
+    try {
+      const r = await fetch(genImg.src);
+      const blob = await r.blob();
+      const fd = new FormData();
+      fd.append("image", blob, "generated.png");
+      const resp = await fetch("/api/image-to-video", { method: "POST", body: fd });
+      if (!resp.ok) throw new Error("Video failed");
+      const vblob = await resp.blob();
+      const url = URL.createObjectURL(vblob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "text-to-video.mp4"; a.click();
+      if (imgStatus) imgStatus.textContent = "Video done! Downloaded. Check My Videos.";
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      try { histSave(vblob, "text-to-video.mp4"); } catch {}
+    } catch (e) {
+      if (imgStatus) imgStatus.textContent = "Video failed. Try Generate Image again, then Make Video.";
+    }
+  });
+}
