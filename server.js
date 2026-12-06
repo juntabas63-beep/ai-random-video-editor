@@ -37,7 +37,7 @@ app.post("/api/image-to-video", upload.fields([{ name: "image", maxCount: 1 }]),
     const img = req.files?.image?.[0];
     if (!img) return res.status(400).json({ error: "No image uploaded." });
     const outPath = path.join(__dirname, "uploads", "img2vid-" + Date.now() + ".mp4");
-    const args = ["-loop", "1", "-i", img.path, "-vf", "scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,zoompan=z='min(zoom+0.0015,1.5)':d=150:s=1080x1920:fps=30,format=yuv420p", "-t", "5", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-y", outPath];
+    const args = ["-loop", "1", "-i", imgPath, "-vf", "scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,format=yuv420p", "-t", "3", "-c:v", "libx264", "-preset", "ultrafast", "-threads", "1", "-pix_fmt", "yuv420p", "-y", outPath];
     const proc = spawn("ffmpeg", args);
     proc.on("close", (code) => {
       if (code !== 0) return res.status(500).json({ error: "Image to video failed." });
