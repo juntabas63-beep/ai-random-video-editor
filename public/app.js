@@ -256,23 +256,48 @@ if (genBtn && imgPrompt && genImg) {
     genImg.onerror = () => { if (imgStatus) imgStatus.textContent = "Failed to generate. Try again, or try a shorter prompt."; };
   });
 }
-// Text to Video - server fetches image, no CORS
+// Text to Video - make video on phone with Canvas, no server FFmpeg
 if (makeVideoBtn && genImg) {
   makeVideoBtn.addEventListener("click", async () => {
     if (!genImg.src) return;
-    if (imgStatus) imgStatus.textContent = "Making video from image... 5 seconds, please wait...";
+    if (imgStatus) imgStatus.textContent = "Making video on your phone... 3 seconds...";
     try {
-      const resp = await fetch("/api/image-url-to-video", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ imageUrl: genImg.src }) });
-      if (!resp.ok) throw new Error("Video failed");
-      const vblob = await resp.blob();
-      const url = URL.createObjectURL(vblob);
-      const a = document.createElement("a");
-      a.href = url; a.download = "text-to-video.mp4"; a.click();
-      if (imgStatus) imgStatus.textContent = "Video done! Downloaded.";
-      setTimeout(() => URL.revokeObjectURL(url), 10000);
-      try { histSave(vblob, "text-to-video.mp4"); } catch {}
+      const canvas = document.createElement("canvas");
+      canvas.width = 720; canvas.height = 1280;
+      const ctx = canvas.getContext("2d");
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.src = genImg.src;
+      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+      const stream = canvas.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: "video/webm;codecs=vp9" });
+      const chunks = [];
+      rec.ondataavailable = e => { if (e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        const blob = new Blob(chunks, { type: "video/webm" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "text-to-video.webm"; a.click();
+        if (imgStatus) imgStatus.textContent = "Video done! Downloaded as text-to-video.webm - plays in Gallery / Chrome.";
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        try { histSave(blob, "text-to-video.webm"); } catch {}
+      };
+      rec.start();
+      const start = performance.now();
+      const draw = () => {
+        const t = (performance.now() - start) / 3000;
+        if (t >= 1) { rec.stop(); return; }
+        const zoom = 1 + t * 0.3;
+        const iw = img.width, ih = img.height;
+        const scale = Math.max(720 / iw, 1280 / ih) * zoom;
+        const dw = iw * scale, dh = ih * scale;
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, 720, 1280);
+        ctx.drawImage(img, (720 - dw) / 2, (1280 - dh) / 2, dw, dh);
+        requestAnimationFrame(draw);
+      };
+      draw();
     } catch (e) {
-      if (imgStatus) imgStatus.textContent = "Video failed. Try Generate Image again, then Make Video.";
+      if (imgStatus) imgStatus.textContent = "Video failed. Tap Generate Image again, then Make Video.";
     }
   });
 }
