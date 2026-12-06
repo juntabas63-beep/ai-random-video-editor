@@ -371,3 +371,26 @@ if (makePhotoVideoBtn) {
     }
   });
             }
+// Writing Prompts - topic to hook + caption + hashtags + script
+const promptTopic = document.getElementById("promptTopic");
+const promptPlatform = document.getElementById("promptPlatform");
+const generatePromptBtn = document.getElementById("generatePromptBtn");
+const promptOutput = document.getElementById("promptOutput");
+const copyPromptBtn = document.getElementById("copyPromptBtn");
+if (generatePromptBtn && promptTopic && promptOutput) {
+  generatePromptBtn.addEventListener("click", () => {
+    const topic = promptTopic.value.trim();
+    if (!topic) { promptOutput.textContent = "Type a topic first."; return; }
+    const plat = promptPlatform?.value || "Reels";
+    const Topic = topic.charAt(0).toUpperCase() + topic.slice(1);
+    const tag = topic.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" ").filter(Boolean).map(w => "#" + w).join(" ");
+    const text = `🎬 HOOK (say this first, 3 sec):\n"Stop scrolling — you NEED to see this about ${topic}."\n\n✍️ CAPTION for ${plat}:\n${Topic} like you've never seen it. 😱 Watch till the end — the last part is crazy.\n\nDrop a 🔥 if you want part 2.\n\n🎙️ VOICEOVER SCRIPT (read this for Auto-transcribe):\n"Okay, so today I'm showing you ${topic}. First, look at this. Most people do it wrong. Here's how I do it — and wait for the end, because that's the best part. Follow for more."\n\n#️⃣ HASHTAGS:\n${tag} #fyp #viral #${plat.toLowerCase()} #trending #foryou #reels #tiktok #shorts`;
+    promptOutput.textContent = text;
+    if (copyPromptBtn) copyPromptBtn.style.display = "block";
+  });
+}
+if (copyPromptBtn && promptOutput) {
+  copyPromptBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(promptOutput.textContent || ""); copyPromptBtn.textContent = "✅ Copied!"; setTimeout(() => copyPromptBtn.textContent = "📋 Copy Script", 2000); } catch {}
+  });
+}
