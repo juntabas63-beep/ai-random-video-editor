@@ -94,7 +94,15 @@ app.post(
 
       filters.push("format=yuv420p");
          if (bpm) filters.push(`eq=brightness='0.08*sin(2*PI*${bpm}/60*t)'`);
-   if (srtPath) filters.push(`subtitles='${srtPath}'`);
+   const capSizeMap = { small: 28, medium: 36, big: 48 };
+const capPosMap = { bottom: 2, middle: 5, top: 8 };
+const capSizeVal = capSizeMap[req.body.captionSize] || 36;
+const capPosVal = capPosMap[req.body.captionPos] || 2;
+let capPrimary = "&H00FFFFFF", capBack = "&H00000000", capBorder = 1;
+if (req.body.captionColor === "yellow") capPrimary = "&H0000FFFF";
+if (req.body.captionColor === "black") { capPrimary = "&H00000000"; capBack = "&H00FFFFFF"; capBorder = 3; }
+const capStyle = `Fontsize=${capSizeVal},Alignment=${capPosVal},PrimaryColour=${capPrimary},OutlineColour=&H00000000,BackColour=${capBack},BorderStyle=${capBorder},Outline=2,Shadow=0,Bold=1`;
+if (srtPath) filters.push(`subtitles='${srtPath}':force_style='${capStyle}'`);
       if (start > 0) args.push("-ss", String(start));
       if (duration) args.push("-t", String(duration));
 
