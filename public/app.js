@@ -19,7 +19,14 @@ videoInput.addEventListener("change", () => {
   statusBox.textContent = "Video ready to edit."; downloadLink.hidden = true;
 });
 exportBtn.addEventListener("click", async () => {
-  const file = videoInput.files[0];
+  const batchOn = document.getElementById("batchMode")?.checked;
+  let file = videoInput.files[0];
+  if (window.nextBatchFile) { file = window.nextBatchFile; window.nextBatchFile = null; }
+  else if (batchOn && videoInput.files.length > 1) {
+    window.batchQueue = Array.from(videoInput.files).slice(1);
+    window.batchTotal = videoInput.files.length;
+    window.batchIndex = 1;
+  }
   if (!file) { statusBox.textContent = "Please choose a video first."; return; }
   const start = Number(document.getElementById("start").value || 0);
   const endValue = document.getElementById("end").value;
@@ -76,6 +83,18 @@ data.append("filterSaturation", fS);
     const url = URL.createObjectURL(blob);
     downloadLink.href = url; downloadLink.download = "ai-random-edited.mp4";
     downloadLink.hidden = false; statusBox.textContent = "Your edited video is ready!";
+    if (window.batchQueue && window.batchQueue.length) {
+  const next = window.batchQueue.shift();
+  window.nextBatchFile = next;
+  window.batchIndex++;
+  const bs = document.getElementById("batchStatus");
+  if (bs) bs.textContent = "Batch " + window.batchIndex + "/" + window.batchTotal + " - " + next.name + "...";
+  setTimeout(() => exportBtn.click(), 800);
+} else if (window.batchTotal) {
+  const bs = document.getElementById("batchStatus");
+  if (bs) bs.textContent = "Batch done! " + window.batchTotal + " videos edited. Check My Videos.";
+  window.batchTotal = 0;
+    }
   } catch (err) { statusBox.textContent = `Error: ${err.message}`; }
      finally { clearInterval(progTimer); if (prog) prog.value = 100; if (progText) progText.textContent = "100% - Done!"; exportBtn.disabled = false; }
 });
