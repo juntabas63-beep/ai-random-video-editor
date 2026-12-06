@@ -122,3 +122,26 @@ document.querySelectorAll(".preset-btn").forEach(btn => {
     if (status) status.textContent = "Template: " + btn.textContent.trim() + " selected";
   });
 });
+// Trim preview scrub
+const trimVideo = document.getElementById("preview");
+const scrub = document.getElementById("previewScrub");
+const previewTime = document.getElementById("previewTime");
+if (trimVideo && scrub) {
+  trimVideo.addEventListener("loadedmetadata", () => {
+    scrub.max = trimVideo.duration || 100;
+    scrub.value = 0;
+  });
+  trimVideo.addEventListener("timeupdate", () => {
+    if (document.activeElement !== scrub) scrub.value = trimVideo.currentTime || 0;
+    if (previewTime) previewTime.textContent = (trimVideo.currentTime || 0).toFixed(1) + "s / " + (trimVideo.duration || 0).toFixed(1) + "s";
+  });
+  scrub.addEventListener("input", () => {
+    trimVideo.currentTime = parseFloat(scrub.value) || 0;
+    trimVideo.pause();
+  });
+  const startInput = document.getElementById("start");
+  if (startInput) startInput.addEventListener("change", () => {
+    trimVideo.currentTime = parseFloat(startInput.value) || 0;
+    trimVideo.pause();
+  });
+}
