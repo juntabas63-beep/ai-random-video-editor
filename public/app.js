@@ -286,7 +286,8 @@ if (makeVideoBtn && genImg) {
       rec.start();
       const start = performance.now();
       const draw = () => {
-        const t = (performance.now() - start) / 3000;
+        const durMs = parseInt(document.getElementById("imageVideoDuration")?.value || "7000");
+const t = (performance.now() - start) / durMs;
         if (t >= 1) { rec.stop(); return; }
         const zoom = 1 + t * 0.3;
         const iw = img.width, ih = img.height;
@@ -346,7 +347,8 @@ if (makePhotoVideoBtn) {
       };
       rec.start();
       const start = performance.now();
-      const effect = photoEffect?.value || "zoomin";
+      const durMs2 = parseInt(document.getElementById("photoVideoDuration")?.value || "7000");
+const t = (performance.now() - start) / durMs2;
       const draw = () => {
         const t = (performance.now() - start) / 3000;
         if (t >= 1) { rec.stop(); return; }
